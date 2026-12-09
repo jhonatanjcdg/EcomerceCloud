@@ -1,21 +1,79 @@
-import { ShieldCheck } from 'lucide-react';
+import * as React from 'react';
+import { AppShell } from '@renderer/components/layout/AppShell';
+import { NavRoute } from '@renderer/components/layout/Sidebar';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@renderer/components/ui/card';
+import { Toaster } from '@renderer/components/ui/toaster';
+import { FirstSetupWizard } from '@renderer/features/auth/FirstSetupWizard';
+import { LoginPage } from '@renderer/features/auth/LoginPage';
+import { UsersTab } from '@renderer/features/settings/UsersTab';
+import { useAuthStore } from '@renderer/stores/auth.store';
+
+function ModulePendingCard({ title, phase }: { title: string; phase: string }) {
+  return (
+    <Card className="max-w-xl">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>
+          Módulo programado para la {phase}. La autenticación y permisos RBAC ya están activos.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-slate-600">
+          Si eres administrador, puedes ir a <strong>Usuarios y Roles</strong> para crear cuentas
+          de cajeros con PIN rápido y probar el acceso por roles.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
 
 export function App() {
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const needsInitialSetup = useAuthStore((s) => s.needsInitialSetup);
+  const user = useAuthStore((s) => s.user);
+  const bootstrap = useAuthStore((s) => s.bootstrap);
+
+  const [activeRoute, setActiveRoute] = React.useState<NavRoute>('pos');
+
+  React.useEffect(() => {
+    void bootstrap();
+  }, [bootstrap]);
+
+  React.useEffect(() => {
+    if (user?.role === 'cashier' && ['inventory', 'reports', 'users', 'settings'].includes(activeRoute)) {
+      setActiveRoute('pos');
+    }
+  }, [user, activeRoute]);
+
+  let content: React.ReactNode;
+  if (isLoading) {
+    content = (
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-sm text-slate-600">
+        Iniciando EcomerceCloud...
+      </div>
+    );
+  } else if (needsInitialSetup) {
+    content = <FirstSetupWizard />;
+  } else if (!user) {
+    content = <LoginPage />;
+  } else {
+    content = (
+      <AppShell activeRoute={activeRoute} onNavigate={setActiveRoute}>
+        {activeRoute === 'users' && <UsersTab />}
+        {activeRoute === 'pos' && <ModulePendingCard title="Punto de Venta (POS)" phase="Fase 6" />}
+        {activeRoute === 'cash' && <ModulePendingCard title="Control de Caja (Arqueo)" phase="Fase 5" />}
+        {activeRoute === 'customers' && <ModulePendingCard title="Clientes y Fiados" phase="Fase 5" />}
+        {activeRoute === 'inventory' && <ModulePendingCard title="Inventario y Kardex" phase="Fase 4" />}
+        {activeRoute === 'reports' && <ModulePendingCard title="Dashboard y Reportes" phase="Fase 7" />}
+        {activeRoute === 'settings' && <ModulePendingCard title="Respaldos y Nube" phase="Fase 8" />}
+      </AppShell>
+    );
+  }
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-slate-900">
-      <section className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold">EcomerceCloud — Motor de Persistencia Fase 2 listo</h1>
-            <p className="text-sm text-slate-500">
-              Persistencia atómica, migración de esquemas y respaldos locales verificados.
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
+    <>
+      {content}
+      <Toaster />
+    </>
   );
 }
