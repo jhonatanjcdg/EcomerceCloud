@@ -7,6 +7,12 @@ import {
   DEFAULT_TAX,
 } from '@shared/constants/app.constants';
 import {
+  Category,
+  CategorySchema,
+  InventoryMovement,
+  InventoryMovementSchema,
+  Product,
+  ProductSchema,
   StoreConfig,
   StoreConfigSchema,
   SyncState,
@@ -26,7 +32,10 @@ import {
 import { TransactionCoordinator } from '@main/persistence/transaction-coordinator';
 import { AuthService } from '@main/services/auth.service';
 import { BackupService } from '@main/services/backup.service';
+import { CategoryService } from '@main/services/category.service';
 import { CryptoService } from '@main/services/crypto.service';
+import { InventoryService } from '@main/services/inventory.service';
+import { ProductService } from '@main/services/product.service';
 import { SessionService } from '@main/services/session.service';
 import { UserService } from '@main/services/user.service';
 
@@ -41,8 +50,14 @@ export interface AppContainer {
   configRepo: LocalSingletonRepository<StoreConfig>;
   syncStateRepo: LocalSingletonRepository<SyncState>;
   userRepo: LocalJsonRepository<User>;
+  categoryRepo: LocalJsonRepository<Category>;
+  productRepo: LocalJsonRepository<Product>;
+  inventoryMovementRepo: LocalJsonRepository<InventoryMovement>;
   authService: AuthService;
   userService: UserService;
+  categoryService: CategoryService;
+  productService: ProductService;
+  inventoryService: InventoryService;
 }
 
 export async function createAppContainer(): Promise<AppContainer> {
@@ -126,6 +141,30 @@ export async function createAppContainer(): Promise<AppContainer> {
     mutex,
   });
 
+  const categoryRepo = new LocalJsonRepository<Category>({
+    entity: 'categories',
+    filePath: paths.getEntityFilePath('categories'),
+    schemaVersion: CURRENT_SCHEMA_VERSIONS.categories,
+    recordSchema: CategorySchema,
+    mutex,
+  });
+
+  const productRepo = new LocalJsonRepository<Product>({
+    entity: 'products',
+    filePath: paths.getEntityFilePath('products'),
+    schemaVersion: CURRENT_SCHEMA_VERSIONS.products,
+    recordSchema: ProductSchema,
+    mutex,
+  });
+
+  const inventoryMovementRepo = new LocalJsonRepository<InventoryMovement>({
+    entity: 'inventory_movements',
+    filePath: paths.getEntityFilePath('inventory_movements'),
+    schemaVersion: CURRENT_SCHEMA_VERSIONS.inventory_movements,
+    recordSchema: InventoryMovementSchema,
+    mutex,
+  });
+
   const cryptoService = new CryptoService();
   const sessionService = new SessionService();
 
@@ -137,6 +176,19 @@ export async function createAppContainer(): Promise<AppContainer> {
     sessionService
   );
   const userService = new UserService(userRepo, syncStateRepo, cryptoService);
+  const categoryService = new CategoryService(categoryRepo, productRepo, syncStateRepo);
+  const productService = new ProductService(
+    productRepo,
+    inventoryMovementRepo,
+    syncStateRepo,
+    txCoordinator
+  );
+  const inventoryService = new InventoryService(
+    productRepo,
+    inventoryMovementRepo,
+    syncStateRepo,
+    txCoordinator
+  );
 
   return {
     paths,
@@ -149,7 +201,13 @@ export async function createAppContainer(): Promise<AppContainer> {
     configRepo,
     syncStateRepo,
     userRepo,
+    categoryRepo,
+    productRepo,
+    inventoryMovementRepo,
     authService,
     userService,
+    categoryService,
+    productService,
+    inventoryService,
   };
 }
