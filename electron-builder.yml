@@ -1,0 +1,24 @@
+appId: com.ecomercecloud.pos
+productName: EcomerceCloud
+copyright: Copyright © 2026 EcomerceCloud
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - out/**
+  - package.json
+  - "!data/**"
+  - "!backups/**"
+  - "!**/*.map"
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
