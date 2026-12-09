@@ -4,6 +4,7 @@ import { registerCashRegisterIpc } from './cash-register.ipc';
 import { registerCatalogIpc } from './catalog.ipc';
 import { registerCustomersIpc } from './customers.ipc';
 import { registerInventoryIpc } from './inventory.ipc';
+import { registerSalesIpc } from './sales.ipc';
 import { registerSystemIpc } from './system.ipc';
 import { registerUsersIpc } from './users.ipc';
 
@@ -12,6 +13,7 @@ export function registerAllIpcHandlers(container: AppContainer): void {
   registerUsersIpc(container);
   registerCatalogIpc(container);
   registerInventoryIpc(container);
+  registerSalesIpc(container);
   registerCashRegisterIpc(container);
   registerCustomersIpc(container);
   registerSystemIpc(container);

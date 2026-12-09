@@ -8,6 +8,7 @@ import { LoginPage } from '@renderer/features/auth/LoginPage';
 import { CashRegisterPage } from '@renderer/features/cash-register/CashRegisterPage';
 import { CustomersPage } from '@renderer/features/customers/CustomersPage';
 import { InventoryPage } from '@renderer/features/inventory/InventoryPage';
+import { PosPage } from '@renderer/features/pos/PosPage';
 import { UsersTab } from '@renderer/features/settings/UsersTab';
 import { useAuthStore } from '@renderer/stores/auth.store';
 
@@ -63,7 +64,7 @@ export function App() {
     content = (
       <AppShell activeRoute={activeRoute} onNavigate={setActiveRoute}>
         {activeRoute === 'users' && <UsersTab />}
-        {activeRoute === 'pos' && <ModulePendingCard title="Punto de Venta (POS)" phase="Fase 6" />}
+        {activeRoute === 'pos' && <PosPage onGoToCash={() => setActiveRoute('cash')} />}
         {activeRoute === 'cash' && <CashRegisterPage />}
         {activeRoute === 'customers' && <CustomersPage />}
         {activeRoute === 'inventory' && <InventoryPage />}
