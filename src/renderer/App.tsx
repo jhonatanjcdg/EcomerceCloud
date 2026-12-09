@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@rend
 import { Toaster } from '@renderer/components/ui/toaster';
 import { FirstSetupWizard } from '@renderer/features/auth/FirstSetupWizard';
 import { LoginPage } from '@renderer/features/auth/LoginPage';
+import { CashRegisterPage } from '@renderer/features/cash-register/CashRegisterPage';
+import { CustomersPage } from '@renderer/features/customers/CustomersPage';
 import { InventoryPage } from '@renderer/features/inventory/InventoryPage';
 import { UsersTab } from '@renderer/features/settings/UsersTab';
 import { useAuthStore } from '@renderer/stores/auth.store';
@@ -62,8 +64,8 @@ export function App() {
       <AppShell activeRoute={activeRoute} onNavigate={setActiveRoute}>
         {activeRoute === 'users' && <UsersTab />}
         {activeRoute === 'pos' && <ModulePendingCard title="Punto de Venta (POS)" phase="Fase 6" />}
-        {activeRoute === 'cash' && <ModulePendingCard title="Control de Caja (Arqueo)" phase="Fase 5" />}
-        {activeRoute === 'customers' && <ModulePendingCard title="Clientes y Fiados" phase="Fase 5" />}
+        {activeRoute === 'cash' && <CashRegisterPage />}
+        {activeRoute === 'customers' && <CustomersPage />}
         {activeRoute === 'inventory' && <InventoryPage />}
         {activeRoute === 'reports' && <ModulePendingCard title="Dashboard y Reportes" phase="Fase 7" />}
         {activeRoute === 'settings' && <ModulePendingCard title="Respaldos y Nube" phase="Fase 8" />}
