@@ -9,6 +9,7 @@ import { CashRegisterPage } from '@renderer/features/cash-register/CashRegisterP
 import { CustomersPage } from '@renderer/features/customers/CustomersPage';
 import { InventoryPage } from '@renderer/features/inventory/InventoryPage';
 import { PosPage } from '@renderer/features/pos/PosPage';
+import { DashboardPage } from '@renderer/features/reports/DashboardPage';
 import { UsersTab } from '@renderer/features/settings/UsersTab';
 import { useAuthStore } from '@renderer/stores/auth.store';
 
@@ -68,7 +69,7 @@ export function App() {
         {activeRoute === 'cash' && <CashRegisterPage />}
         {activeRoute === 'customers' && <CustomersPage />}
         {activeRoute === 'inventory' && <InventoryPage />}
-        {activeRoute === 'reports' && <ModulePendingCard title="Dashboard y Reportes" phase="Fase 7" />}
+        {activeRoute === 'reports' && <DashboardPage />}
         {activeRoute === 'settings' && <ModulePendingCard title="Respaldos y Nube" phase="Fase 8" />}
       </AppShell>
     );

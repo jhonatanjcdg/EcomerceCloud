@@ -20,6 +20,7 @@ import { CustomerService } from '@main/services/customer.service';
 import { InventoryService } from '@main/services/inventory.service';
 import { PrintService } from '@main/services/print.service';
 import { ProductService } from '@main/services/product.service';
+import { ReportService } from '@main/services/report.service';
 import { SaleService } from '@main/services/sale.service';
 import { SessionService } from '@main/services/session.service';
 import { UserService } from '@main/services/user.service';
@@ -41,6 +42,7 @@ export interface AppContainer extends AppRepositories {
   customerService: CustomerService;
   printService: PrintService;
   saleService: SaleService;
+  reportService: ReportService;
 }
 
 export async function createAppContainer(): Promise<AppContainer> {
@@ -115,6 +117,13 @@ export async function createAppContainer(): Promise<AppContainer> {
     txCoordinator,
     printService
   );
+  const reportService = new ReportService(
+    repos.saleRepo,
+    repos.productRepo,
+    repos.inventoryMovementRepo,
+    repos.customerRepo,
+    repos.configRepo
+  );
 
   return {
     paths,
@@ -134,5 +143,6 @@ export async function createAppContainer(): Promise<AppContainer> {
     customerService,
     printService,
     saleService,
+    reportService,
   };
 }
