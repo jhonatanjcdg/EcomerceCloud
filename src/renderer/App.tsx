@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { AppShell } from '@renderer/components/layout/AppShell';
 import { NavRoute } from '@renderer/components/layout/Sidebar';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@renderer/components/ui/card';
 import { Toaster } from '@renderer/components/ui/toaster';
 import { FirstSetupWizard } from '@renderer/features/auth/FirstSetupWizard';
 import { LoginPage } from '@renderer/features/auth/LoginPage';
@@ -10,27 +9,9 @@ import { CustomersPage } from '@renderer/features/customers/CustomersPage';
 import { InventoryPage } from '@renderer/features/inventory/InventoryPage';
 import { PosPage } from '@renderer/features/pos/PosPage';
 import { DashboardPage } from '@renderer/features/reports/DashboardPage';
+import { SettingsPage } from '@renderer/features/settings/SettingsPage';
 import { UsersTab } from '@renderer/features/settings/UsersTab';
 import { useAuthStore } from '@renderer/stores/auth.store';
-
-function ModulePendingCard({ title, phase }: { title: string; phase: string }) {
-  return (
-    <Card className="max-w-xl">
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>
-          Módulo programado para la {phase}. La autenticación y permisos RBAC ya están activos.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-slate-600">
-          Si eres administrador, puedes ir a <strong>Usuarios y Roles</strong> para crear cuentas
-          de cajeros con PIN rápido y probar el acceso por roles.
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
 
 export function App() {
   const isLoading = useAuthStore((s) => s.isLoading);
@@ -70,7 +51,7 @@ export function App() {
         {activeRoute === 'customers' && <CustomersPage />}
         {activeRoute === 'inventory' && <InventoryPage />}
         {activeRoute === 'reports' && <DashboardPage />}
-        {activeRoute === 'settings' && <ModulePendingCard title="Respaldos y Nube" phase="Fase 8" />}
+        {activeRoute === 'settings' && <SettingsPage />}
       </AppShell>
     );
   }

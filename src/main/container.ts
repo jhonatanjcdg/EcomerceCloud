@@ -23,6 +23,8 @@ import { ProductService } from '@main/services/product.service';
 import { ReportService } from '@main/services/report.service';
 import { SaleService } from '@main/services/sale.service';
 import { SessionService } from '@main/services/session.service';
+import { CloudSyncService } from '@main/services/sync/cloud-sync.service';
+import { UpdaterService } from '@main/services/updater.service';
 import { UserService } from '@main/services/user.service';
 
 export interface AppContainer extends AppRepositories {
@@ -43,6 +45,8 @@ export interface AppContainer extends AppRepositories {
   printService: PrintService;
   saleService: SaleService;
   reportService: ReportService;
+  cloudSyncService: CloudSyncService;
+  updaterService: UpdaterService;
 }
 
 export async function createAppContainer(): Promise<AppContainer> {
@@ -124,6 +128,23 @@ export async function createAppContainer(): Promise<AppContainer> {
     repos.customerRepo,
     repos.configRepo
   );
+  const cloudSyncService = new CloudSyncService(
+    repos.configRepo,
+    repos.syncStateRepo,
+    {
+      users: repos.userRepo,
+      categories: repos.categoryRepo,
+      products: repos.productRepo,
+      inventory_movements: repos.inventoryMovementRepo,
+      sales: repos.saleRepo,
+      cash_registers: repos.cashRegisterRepo,
+      cash_movements: repos.cashMovementRepo,
+      customers: repos.customerRepo,
+      customer_payments: repos.customerPaymentRepo,
+    },
+    cryptoService
+  );
+  const updaterService = new UpdaterService();
 
   return {
     paths,
@@ -144,5 +165,7 @@ export async function createAppContainer(): Promise<AppContainer> {
     printService,
     saleService,
     reportService,
+    cloudSyncService,
+    updaterService,
   };
 }
